@@ -27,6 +27,22 @@ Use Docker host IP address and 8880 port for URL to open it in the browser. The 
 
 Default login and password: `admin` / `changeme1Q**`
 
+## Apple Silicon
+
+Use the host-side launcher for the AMD64 image on an ARM64 Docker host:
+
+```sh
+./run-plesk.sh
+```
+
+Open `http://localhost:8880`
+
+On first use, a disposable compiler container prepares a small compatibility library. Subsequent launches and
+restarts use cached files under `runtime/.cache/` and do not install packages in the Plesk container. Files are
+mounted read-only, and systemd overrides are recreated on the `/run` tmpfs at every boot.
+
+## Typical port mapping
+
 Create a container with typical port mapping:
 
     docker run -d \
