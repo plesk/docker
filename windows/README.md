@@ -46,7 +46,7 @@ Use Docker host IP address and 8880 port for URL to open it in the browser. The 
 
 You can start the process of building Docker image with the following command:
 
-    docker build --no-cache --build-arg "LICENSE=A00700-TEFT12-W88534-JGH917-MBFE93" -t plesk/plesk-windows .
+    docker build --no-cache --build-arg "LICENSE=A00E00-KYWP12-PJXQ79-DEJ067-ZS9P61" -t plesk/plesk-windows .
 
 # How To Use Plesk Image On AWS EC2
 

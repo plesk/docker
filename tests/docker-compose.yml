@@ -4,7 +4,7 @@ services:
     build:
       context: ../latest/
       args:
-        LICENSE: A00700-TEFT12-W88534-JGH917-MBFE93
+        LICENSE: A00E00-KYWP12-PJXQ79-DEJ067-ZS9P61
     logging:
       driver: none
     ports:
