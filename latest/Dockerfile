@@ -4,6 +4,24 @@
 # Stop it with 'halt' instead of Ctrl+D.
 
 ARG OS=ubuntu:24.04
+
+# Intermediate container: builds the compatibility library preloaded into systemd
+# when the image runs under emulation on Apple Silicon (see container-init.sh)
+FROM $OS AS compat
+
+RUN set -eux; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends gcc libc6-dev; \
+    rm -rf /var/lib/apt/lists/*; \
+    :
+
+COPY compat.c /src/compat.c
+RUN set -eux; \
+    gcc -Wall -Werror -O2 -fPIC -shared -o /plesk-compat.so /src/compat.c -ldl; \
+    LD_PRELOAD=/plesk-compat.so /bin/true; \
+    :
+
 FROM $OS
 
 LABEL maintainer="plesk-dev-leads@plesk.com"
@@ -89,8 +107,12 @@ RUN set -eux; \
 COPY container-systemd-autologin.conf /etc/systemd/system/console-getty.service.d/override.conf
 COPY plesk-cloning-set-password.conf /etc/systemd/system/plesk-cloning.service.d/password.conf
 
+COPY --from=compat /plesk-compat.so /usr/local/lib/plesk-compat.so
+COPY container-init.sh /usr/local/sbin/plesk-container-init
+
+# The wrapper detects Apple Silicon emulation at runtime and then executes /sbin/init.
 # Running image with any other command will execute it as PID 1, rendering systemctl broken
-CMD ["/sbin/init"]
+CMD ["/usr/local/sbin/plesk-container-init"]
 
 STOPSIGNAL SIGRTMIN+3
 
